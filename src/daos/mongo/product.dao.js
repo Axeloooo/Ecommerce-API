@@ -65,7 +65,35 @@ class ProductDao {
   async putProduct(pid, data) {
     try {
       const res = await productModel
-        .findByIdAndUpdate(pid, data, { new: true })
+        .findByIdAndUpdate(pid, data, { new: true, runValidators: true })
+        .lean();
+      return res;
+    } catch (err) {
+      throw new InternalServerError(err.message);
+    }
+  }
+
+  // Atomically takes `quantity` units out of stock. Returns null when there
+  // isn't enough stock, so two concurrent purchases can't oversell.
+  async decrementStock(pid, quantity) {
+    try {
+      const res = await productModel
+        .findOneAndUpdate(
+          { _id: pid, stock: { $gte: quantity } },
+          { $inc: { stock: -quantity } },
+          { new: true }
+        )
+        .lean();
+      return res;
+    } catch (err) {
+      throw new InternalServerError(err.message);
+    }
+  }
+
+  async incrementStock(pid, quantity) {
+    try {
+      const res = await productModel
+        .findByIdAndUpdate(pid, { $inc: { stock: quantity } }, { new: true })
         .lean();
       return res;
     } catch (err) {
@@ -90,12 +118,18 @@ const productSchema = new Schema(
     title: String,
     description: String,
     code: String,
-    price: Number,
+    price: {
+      type: Number,
+      min: 0,
+    },
     status: {
       type: Boolean,
       default: true,
     },
-    stock: Number,
+    stock: {
+      type: Number,
+      min: 0,
+    },
     category: String,
     thumbnails: {
       type: Array,

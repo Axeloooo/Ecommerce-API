@@ -1,6 +1,7 @@
 import { productRepository } from "../../repositories/product.repository.js";
 
 import { NotFoundError, BadRequestError } from "../../errors/errors.js";
+import { sanitizeProduct } from "../../utils/validation.util.js";
 
 /**
  *  @desc   Get products
@@ -49,11 +50,11 @@ export async function getProductById(req, res, next) {
 /**
  *  @desc   Post new product
  *  route   POST api/products
- *  @access Private
+ *  @access Admin
  */
 export async function postProduct(req, res, next) {
   try {
-    const product = req.body;
+    const product = sanitizeProduct(req.body);
     const newProduct = await productRepository.postProduct(product);
     if (!newProduct) {
       return next(new NotFoundError("Not Found"));
@@ -67,12 +68,12 @@ export async function postProduct(req, res, next) {
 /**
  *  @desc   Put product
  *  route   PUT api/products/:pid
- *  @access Private
+ *  @access Admin
  */
 export async function putProduct(req, res, next) {
   try {
     const pid = req.params.pid;
-    const product = req.body;
+    const product = sanitizeProduct(req.body, { partial: true });
     const updatedProduct = await productRepository.putProduct(pid, product);
     if (!updatedProduct) {
       return next(new BadRequestError("Client Error"));
@@ -86,7 +87,7 @@ export async function putProduct(req, res, next) {
 /**
  *  @desc   Delete product by id
  *  route   DELETE api/products/:pid
- *  @access Private
+ *  @access Admin
  */
 export async function deleteProductById(req, res, next) {
   try {

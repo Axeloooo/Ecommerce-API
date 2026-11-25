@@ -1,7 +1,10 @@
-import { beforeEach } from "mocha";
+import { before, beforeEach } from "mocha";
 import { assert } from "chai";
 
-import { endOfProductTest, endOfUserTest, http } from "../config.test.js";
+import { createLoggedInUser, endOfProductTest } from "../config.test.js";
+
+// Product endpoints require a logged-in user, and writes require an admin.
+let http;
 
 const newProduct = {
   title: "GTA V",
@@ -28,6 +31,10 @@ const updatedProduct = {
 };
 
 describe("Products Controller", () => {
+  before(async () => {
+    ({ agent: http } = await createLoggedInUser({ role: "admin" }));
+  });
+
   beforeEach(async () => {
     await endOfProductTest();
   });
