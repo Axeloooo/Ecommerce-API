@@ -6,6 +6,10 @@ import {
   NotFoundError,
   BadRequestError,
 } from "../../errors/errors.js";
+import {
+  parseCartProducts,
+  parseQuantity,
+} from "../../utils/validation.util.js";
 
 export async function getCarts(req, res, next) {
   try {
@@ -78,14 +82,19 @@ export async function postPurchase(req, res, next) {
     }
     res.status(201).json(receipt);
   } catch (err) {
-    return next(new InternalServerError("Server Error"));
+    return next(err);
   }
 }
 
 export async function putCartById(req, res, next) {
+  let data;
+  try {
+    data = parseCartProducts(req.body);
+  } catch (err) {
+    return next(err);
+  }
   try {
     const cid = req.params.cid;
-    const data = req.body;
     const cart = await cartRepository.putCartById(cid, data);
     if (!cart) {
       return next(new BadRequestError("Client Error"));
@@ -97,10 +106,15 @@ export async function putCartById(req, res, next) {
 }
 
 export async function putProductInCartById(req, res, next) {
+  let data;
+  try {
+    data = { quantity: parseQuantity(req.body && req.body.quantity) };
+  } catch (err) {
+    return next(err);
+  }
   try {
     const cid = req.params.cid;
     const pid = req.params.pid;
-    const data = req.body;
     const product = await cartRepository.putProductInCartById(cid, pid, data);
     if (!product) {
       return next(new NotFoundError("Not Found Error"));

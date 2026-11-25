@@ -84,6 +84,46 @@ class ProductDao {
     }
   }
 
+  async decrementStock(pid, quantity) {
+    try {
+      const data = fs.readFileSync("./src/database/product.json", "utf8");
+      this.#product = JSON.parse(data);
+      const product = this.#product.find((item) => item._id == pid);
+      if (!product || !(product.stock >= quantity)) {
+        return null;
+      }
+      product.stock -= quantity;
+      fs.writeFileSync(
+        "./src/database/product.json",
+        JSON.stringify(this.#product),
+        "utf8"
+      );
+      return product;
+    } catch (err) {
+      throw new Error(err);
+    }
+  }
+
+  async incrementStock(pid, quantity) {
+    try {
+      const data = fs.readFileSync("./src/database/product.json", "utf8");
+      this.#product = JSON.parse(data);
+      const product = this.#product.find((item) => item._id == pid);
+      if (!product) {
+        return null;
+      }
+      product.stock += quantity;
+      fs.writeFileSync(
+        "./src/database/product.json",
+        JSON.stringify(this.#product),
+        "utf8"
+      );
+      return product;
+    } catch (err) {
+      throw new Error(err);
+    }
+  }
+
   async deleteProductById(pid) {
     try {
       const data = fs.readFileSync("./src/database/product.json", "utf8");

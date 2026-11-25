@@ -126,7 +126,12 @@ const cartSchema = new Schema(
         {
           quantity: {
             type: Number,
-            default: 0,
+            default: 1,
+            min: 1,
+            validate: {
+              validator: Number.isInteger,
+              message: "Quantity must be an integer.",
+            },
           },
           product: {
             type: Schema.Types.ObjectId,
@@ -142,6 +147,6 @@ const cartSchema = new Schema(
   }
 );
 
-const cartModel = model(cartsCollection, cartSchema);
+export const cartModel = model(cartsCollection, cartSchema);
 
 export const mongoCartDao = new CartDao(cartModel);
