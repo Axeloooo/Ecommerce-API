@@ -1,27 +1,44 @@
 import { Router } from "express";
 import * as cartController from "../../controllers/api/cart.controller.js";
+import {
+  requireAdmin,
+  requireCartOwner,
+} from "../../middlewares/authorization.middleware.js";
 
 export const cartsApiRouter = Router();
 
-cartsApiRouter.get("/", cartController.getCarts);
-
-cartsApiRouter.get("/:cid", cartController.getCartById);
-
-cartsApiRouter.post("/", cartController.postCart);
-
-cartsApiRouter.post("/:cid/product/:pid", cartController.postProductInCartById);
-
-cartsApiRouter.post("/:cid/purchase", cartController.postPurchase);
+cartsApiRouter.get("/", requireAdmin, cartController.getCarts);
 
 cartsApiRouter.get("/profile/receipts", cartController.getTicketsByEmail);
 
-cartsApiRouter.put("/:cid", cartController.putCartById);
+cartsApiRouter.get("/:cid", requireCartOwner, cartController.getCartById);
 
-cartsApiRouter.put("/:cid/product/:pid", cartController.putProductInCartById);
+cartsApiRouter.post("/", requireAdmin, cartController.postCart);
 
-cartsApiRouter.delete("/:cid", cartController.deleteCartById);
+cartsApiRouter.post(
+  "/:cid/product/:pid",
+  requireCartOwner,
+  cartController.postProductInCartById
+);
+
+cartsApiRouter.post(
+  "/:cid/purchase",
+  requireCartOwner,
+  cartController.postPurchase
+);
+
+cartsApiRouter.put("/:cid", requireCartOwner, cartController.putCartById);
+
+cartsApiRouter.put(
+  "/:cid/product/:pid",
+  requireCartOwner,
+  cartController.putProductInCartById
+);
+
+cartsApiRouter.delete("/:cid", requireCartOwner, cartController.deleteCartById);
 
 cartsApiRouter.delete(
   "/:cid/product/:pid",
+  requireCartOwner,
   cartController.deleteProductInCartById
 );

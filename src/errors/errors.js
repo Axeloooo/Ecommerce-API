@@ -7,10 +7,28 @@ export class BadRequestError extends Error {
     this.name = "Bad Request Error";
   }
 }
+export class UnauthorizedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "Unauthorized Error";
+  }
+}
+export class ForbiddenError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "Forbidden Error";
+  }
+}
 export class NotFoundError extends Error {
   constructor(message) {
     super(message);
     this.name = "Not Found Error";
+  }
+}
+export class ConflictError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "Conflict Error";
   }
 }
 export class InternalServerError extends Error {

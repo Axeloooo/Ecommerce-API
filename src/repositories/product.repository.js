@@ -39,6 +39,14 @@ class ProductRepository {
     }
   }
 
+  async decrementStock(pid, quantity) {
+    return productDao.decrementStock(pid, quantity);
+  }
+
+  async incrementStock(pid, quantity) {
+    return productDao.incrementStock(pid, quantity);
+  }
+
   async deleteProductById(pid) {
     try {
       return productDao.deleteProductById(pid);
