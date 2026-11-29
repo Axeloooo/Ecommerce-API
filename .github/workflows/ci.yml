@@ -26,8 +26,20 @@ jobs:
       - name: Run lint
         run: npm run lint
         
-  test: 
+  test:
     runs-on: ubuntu-latest
+    # Throwaway MongoDB for the test suite, so CI doesn't depend on an
+    # external database or secrets.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,8 +53,9 @@ jobs:
         run: npm run test
         env:
           CI: true
-          MONGO_URL: ${{secrets.MONGO_URL}}
-          MONGO_TESTING_URL: ${{secrets.MONGO_TESTING_URL}}
-          GITHUB_CLIENT_ID: ${{secrets.CLIENT_ID_GITHUB}}
-          GITHUB_CLIENT_SECRET: ${{secrets.CLIENT_SECRET_GITHUB}}
-          PERSISTANCE: ${{secrets.PERSISTANCE}}
+          MONGO_TESTING_URL: mongodb://localhost:27017/ecommerce-test
+          PERSISTANCE: MONGO
+          # Placeholders: the GitHub strategy needs values to start, but the
+          # tests never call GitHub.
+          GITHUB_CLIENT_ID: ci-placeholder
+          GITHUB_CLIENT_SECRET: ci-placeholder
