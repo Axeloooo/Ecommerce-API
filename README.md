@@ -60,6 +60,25 @@ http://localhost:8080
 
 Make sure you have completed all the steps above to set up and run the Ecommerce API project in localhost successfully. If you encounter any issues, refer to the project's documentation or seek assistance from the project maintainers.
 
+## Configuration 🔐
+
+The API reads its settings from environment variables (or a `.env` file):
+
+- `MONGO_URL` / `MONGO_TESTING_URL`: MongoDB connection strings.
+- `PERSISTANCE`: `MONGO` or `MEMORY`.
+- `SESSION_SECRET`: a long random string used to sign session cookies. Required in production.
+- `STRIPE_SECRET_KEY`: Stripe secret key. The API computes the payment amount from the cart and checks the payment with Stripe before creating a ticket.
+- `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`: GitHub login.
+- `CLIENT_URL` / `LOCAL_URL`: allowed CORS origin.
+
+Signing up always creates a regular user. To create an admin (or promote an existing account), run:
+
+```zsh
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long password' npm run create-admin
+```
+
+`ADMIN_PASSWORD` is only needed when the account doesn't exist yet. Node 18 or newer is required.
+
 ## Deployed API 🌐
 
 To access the deployed website of the Ecommerce API project, follow the steps below:

@@ -1,7 +1,10 @@
-import { beforeEach } from "mocha";
+import { before, beforeEach } from "mocha";
 import { assert } from "chai";
 
-import { endOfProductTest, endOfUserTest, http } from "../config.test.js";
+import { createLoggedInUser, endOfProductTest } from "../config.test.js";
+
+// Product endpoints require a logged-in user, and writes require an admin.
+let http;
 
 const newProduct = {
   title: "GTA V",
@@ -28,6 +31,10 @@ const updatedProduct = {
 };
 
 describe("Products Controller", () => {
+  before(async () => {
+    ({ agent: http } = await createLoggedInUser({ role: "admin" }));
+  });
+
   beforeEach(async () => {
     await endOfProductTest();
   });
@@ -50,11 +57,11 @@ describe("Products Controller", () => {
       const response = await http.get("/api/products");
       assert.equal(response.status, 200, "Status should be 200");
       assert.isArray(
-        response.body.body.docs,
+        response.body.docs,
         "Response should contain an array of products"
       );
       assert.lengthOf(
-        response.body.body.docs,
+        response.body.docs,
         1,
         "Response should contain one product"
       );
@@ -64,9 +71,9 @@ describe("Products Controller", () => {
       const _ = await http.post("/api/products").send(newProduct);
       const response = await http.get("/api/products?lim=1");
       assert.equal(response.status, 200, "Status should be 200");
-      assert.isArray(response.body.body.docs);
+      assert.isArray(response.body.docs);
       assert.lengthOf(
-        response.body.body.docs,
+        response.body.docs,
         1,
         "Response should contain one product"
       );
@@ -81,7 +88,7 @@ describe("Products Controller", () => {
       );
       assert.equal(response.status, 200, "Status should be 200");
       assert.deepEqual(
-        response.body.body,
+        response.body,
         createdProduct.body.body,
         "Returned product should match the created product"
       );

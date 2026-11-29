@@ -75,21 +75,13 @@ app.use("/auth/register", registerAuthRouter);
 app.use("/auth/login", loginAuthRouter);
 
 // Api routes
-process.env.NODE_ENV === "TEST"
-  ? app.use("/api/carts", cartsApiRouter)
-  : app.use("/api/carts", authenticate, cartsApiRouter);
+app.use("/api/carts", authenticate, cartsApiRouter);
 
-process.env.NODE_ENV === "TEST"
-  ? app.use("/api/products", productsApiRouter)
-  : app.use("/api/products", authenticate, productsApiRouter);
+app.use("/api/products", authenticate, productsApiRouter);
 
-process.env.NODE_ENV === "TEST"
-  ? app.use("/api/users", usersApiRouter)
-  : app.use("/api/users", authenticate, usersApiRouter);
+app.use("/api/users", authenticate, usersApiRouter);
 
-process.env.NODE_ENV === "TEST"
-  ? app.use("/api/payments", paymentsApiRouter)
-  : app.use("/api/payments", authenticate, paymentsApiRouter);
+app.use("/api/payments", authenticate, paymentsApiRouter);
 
 app.use("/api/mock/products", mockingApiRouter);
 

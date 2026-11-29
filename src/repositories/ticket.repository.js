@@ -20,13 +20,16 @@ class TicketRepository {
     return this.#ticketDao.getTicketsByEmail(email);
   }
 
+  async getTicketByPaymentIntent(paymentIntentId) {
+    return this.#ticketDao.getTicketByPaymentIntent(paymentIntentId);
+  }
+
   async postTicket(ticket) {
-    try {
-      const ticketCreated = await this.#ticketDao.postTicket(ticket);
-      return ticketCreated;
-    } catch (err) {
-      throw new Error(err);
-    }
+    return this.#ticketDao.postTicket(ticket);
+  }
+
+  async updateTicketStatus(tid, status) {
+    return this.#ticketDao.updateTicketStatus(tid, status);
   }
 }
 
